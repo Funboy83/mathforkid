@@ -22,6 +22,8 @@ for (const s of skills) {
       if (!/^(1[0-2]|[1-9]):[0-5]\d$/.test(q.answer)) problems.push(`bad time answer: ${q.answer}`);
     } else if (!/^\d+$/.test(q.answer)) {
       problems.push(`keypad answer is not a whole number: ${q.answer}`);
+    } else if (q.answer.length > 5) {
+      problems.push(`keypad answer is longer than the 5 digits the keypad allows: ${q.answer}`);
     }
     if (q.text.includes("NaN") || q.answer.includes("NaN") || (q.svg || "").includes("NaN")) problems.push("NaN");
     if (problems.length) {
@@ -31,6 +33,7 @@ for (const s of skills) {
     }
   }
 }
-console.log(`${skills.length} skills checked (${skills.filter((s) => s.grade === 2).length} grade 2, ${skills.filter((s) => s.grade === 3).length} grade 3)`);
+const perGrade = [...new Set(skills.map((s) => s.grade))].sort().map((g) => `${skills.filter((s) => s.grade === g).length} grade ${g}`);
+console.log(`${skills.length} skills checked (${perGrade.join(", ")})`);
 if (failures) { console.error(`${failures} failing skill(s)`); process.exit(1); }
 console.log("all good");

@@ -3,8 +3,10 @@
 A math practice app for Nathan (3rd grade) and Ethan (2nd grade), made for a tablet browser.
 
 - One profile per kid on the same tablet. Each kid starts in their own grade but can open any grade.
-- 29 skills from the Common Core grade 2 and 3 math standards (see `skills.js`).
+- 45 skills from the Common Core math standards (see `skills.js`): 19 for grade 2, 20 for grade 3, and 6 grade 4 "stretch" skills (multi-digit ×/÷, adding fractions, decimals, factors, big-number rounding) for when 3rd grade is done.
 - Rounds of 10 questions with a number keypad or big answer buttons, a hint after the first wrong try, streaks, and up to 3 stars per skill.
+- **Speed sprint** on each grade: as many facts as you can in 60 seconds (add/subtract for grade 2, times and division for grades 3 and 4). You only race your own best score, and missed facts go into spaced review.
+- **Sticker book**: every 3 stars opens a new sticker (45 to collect), with confetti for 3-star rounds.
 - Progress (stars, scores, missed facts) is saved in the tablet's browser, and with cloud save turned on also in Firestore, so it follows the kids between the tablet and the computer.
 
 ## Teaching approach
@@ -13,6 +15,7 @@ A math practice app for Nathan (3rd grade) and Ethan (2nd grade), made for a tab
 - **Spaced review.** A question a kid misses comes back in a later round (every 3rd question), and leaves the review list once they get it right first try.
 - **Mastery before moving on.** A skill is mastered after two rounds of 9 or 10 out of 10. The next unmastered skill in the kid's grade is marked "Next up", but every skill stays open.
 - **Mixed review.** Each grade has a tile that mixes questions from skills the kid has already practiced (interleaving).
+- **Fluency after understanding.** The Speed sprint is optional, has no penalty, and compares a kid only with their own past best, which keeps timed practice low-pressure.
 - **Hint, then the answer.** The first wrong try shows a hint; the second shows the answer with the explanation.
 
 ## Run it
