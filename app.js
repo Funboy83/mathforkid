@@ -191,7 +191,9 @@
   function renderSkills() {
     const p = state.profile;
     const grades = [...new Set(skills.map((s) => s.grade))].sort();
-    const tabs = grades.map((g) => `<button class="tab ${g === state.grade ? "on" : ""}" data-grade="${g}">Grade ${g}</button>`).join("");
+    const tabs = grades.map((g) => `<button class="tab ${g === state.grade ? "on" : ""}" data-grade="${g}">Grade ${g}</button>`).join("")
+      + (window.CodingQuest ? `<button class="tab ${state.grade === "code" ? "on" : ""}" data-grade="code">💻 Coding</button>` : "");
+    if (state.grade === "code") return renderCoding(tabs);
     const prog = data.progress[p.id] || {};
     const gradeSkills = skills.filter((s) => s.grade === state.grade);
     const nextUp = state.grade === p.grade ? gradeSkills.find((s) => !isMastered(prog[s.id])) : null;
@@ -228,8 +230,33 @@
     app.querySelector('[data-act="back"]').onclick = () => { state.screen = "profiles"; render(); };
     app.querySelector('[data-act="stickers"]').onclick = () => { state.screen = "stickers"; render(); };
     app.querySelector('[data-act="draw"]').onclick = () => { state.screen = "draw"; render(); };
-    app.querySelectorAll(".tab").forEach((t) => (t.onclick = () => { state.grade = Number(t.dataset.grade); render(); }));
+    bindTabs();
     app.querySelectorAll(".skill").forEach((t) => (t.onclick = () => startRound(special.find((s) => s.id === t.dataset.sid) || skills.find((s) => s.id === t.dataset.sid))));
+  }
+
+  function bindTabs() {
+    app.querySelectorAll(".tab").forEach((t) => (t.onclick = () => { state.grade = t.dataset.grade === "code" ? "code" : Number(t.dataset.grade); render(); }));
+  }
+
+  // Coding puzzles (coding.js). Each level's progress is kept with the math skills under the id "code-<level>",
+  // so it is saved and synced to the cloud the same way, and its stars count toward stickers.
+  function renderCoding(tabs) {
+    app.innerHTML = `${topbar()}<div class="tabs">${tabs}</div><div id="code-hub"></div>`;
+    app.querySelector('[data-act="back"]').onclick = () => { state.screen = "profiles"; render(); };
+    bindTabs();
+    window.CodingQuest.hub(app.querySelector("#code-hub"), codingCtx());
+  }
+  function codingCtx() {
+    const pid = state.profile.id;
+    return {
+      app,
+      topbar,
+      peek: (id) => (data.progress[pid] || {})[id],
+      record: (id) => skillStats(pid, id),
+      save,
+      enter: () => { state.screen = "code"; }, // a level is open: don't redraw it when cloud data arrives
+      leave: () => { state.screen = "skills"; state.grade = "code"; render(); },
+    };
   }
 
   function renderStickers() {

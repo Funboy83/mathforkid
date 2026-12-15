@@ -13,6 +13,20 @@ A math practice app for Nathan (3rd grade) and Ethan (2nd grade), made for a tab
 
 Each kid has a 🎨 Draw button on their skills screen (`draw.js`). It's a finger-drawing pad with a pen, rainbow brush, paint bucket, eraser, shape stamps (each shape says how many sides and corners it has), emoji stickers, and symmetry modes (mirror, 4 ways, snowflake) that show the lines of symmetry. Drawings save to "My drawings" on the tablet (up to 30 per kid, kept automatically when the kid leaves the page), where they can be reopened, downloaded or deleted. Drawings are not in cloud save.
 
+## Coding
+
+The **💻 Coding** tab (next to the grade tabs) has 30 beginner coding puzzles in `coding.js`. A kid builds a program from blocks and presses Run to move a robot to the star, picking up gems on the way. Every level stays open; the first unsolved one is marked "Next".
+
+1. **Arrow steps**: a program is a list of steps done in order (sequencing).
+2. **Bug hunt**: a program with a mistake. Run it, see the red block where the robot bumped, fix it (debugging).
+3. **Loops**: a block limit means the kid has to use a Repeat block.
+4. **Turn and go**: the robot faces a way; Go moves forward and turns spin it in place (relative directions).
+5. **Loop master**: loops with turns, ending with a loop inside a loop.
+
+The order follows Code.org's CS Fundamentals courses for 1st to 3rd grade, which teach sequencing and loops first, then debugging, then nested loops. Ages 7 and 8 do best with short, visual, trial-and-error puzzles and immediate feedback, so: arrow blocks with pictures, a 🔊 button that reads the goal aloud for a kid who is still learning to read, the robot showing exactly where it went wrong, and after two failed runs a hint that shows the start of an answer. Stars reward a short program: 3 stars for the fewest blocks.
+
+Each level's progress is saved with the math skills under the id `code-<level>` (for example `code-loops-3`), so it goes to the cloud the same way.
+
 ## Teaching approach
 
 - **Type the answer, don't pick it.** Arithmetic, word problems, rounding and clock reading use a number keypad, because recalling an answer builds memory better than recognizing it (retrieval practice and the generation effect). Multiple choice is kept for symbols and pictures that are hard to type: >, <, =, odd/even, fractions and shape names.
@@ -41,9 +55,10 @@ Setup steps for the Firebase console: [docs/firebase-setup.md](docs/firebase-set
 ```
 node test/skills.test.js
 node test/sync.test.js
+node test/coding.test.js
 ```
 
-Generates 2,000 questions per skill and checks every answer is valid, then checks how progress from two devices is merged.
+Generates 2,000 questions per skill and checks every answer is valid, then checks how progress from two devices is merged, then checks every coding level can be solved within its block limit.
 
 ## Add a grade
 
