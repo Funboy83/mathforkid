@@ -138,3 +138,7 @@ h1 { font-size: 2.2rem; margin: 12px 0 4px; text-align: center; }
 .badge.next { background: var(--accent); color: #fff; }
 .skill.is-next { outline: 4px solid var(--accent); }
 .tip { color: var(--muted); font-weight: 700; margin-top: 10px; }
+
+/* Cloud save line on the "Who's playing?" screen */
+.cloud { margin: 28px auto 0; max-width: 640px; text-align: center; color: var(--muted); font-weight: 700; font-size: 1rem; line-height: 1.5; }
+.cloud.warn { color: #b45309; }

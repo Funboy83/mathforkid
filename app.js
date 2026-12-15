@@ -22,10 +22,39 @@
     } catch (e) { /* storage unavailable: run without saving */ }
     return structuredClone(DEFAULT);
   }
-  function save() {
+  function saveLocal() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
   }
+  // Save on this tablet, then tell cloud save (cloud.js) which kid changed.
+  function save() {
+    saveLocal();
+    if (state.profile) changeListeners.forEach((fn) => fn(state.profile.id));
+  }
   let data = load();
+  const changeListeners = [];
+
+  // ---------- Bridge for cloud save (cloud.js) ----------
+  let cloud = { status: "off" }; // off | on | offline | error
+  window.MathQuestData = {
+    profiles: () => data.profiles.map((p) => ({ ...p })),
+    kid: (pid) => ({ progress: data.progress[pid] || {}, rounds: data.rounds[pid] || 0 }),
+    // Merge a kid's progress from the cloud into this tablet. Returns whether the cloud copy is behind.
+    applyRemote(pid, remote) {
+      const m = window.MathSync.mergeKid(this.kid(pid), remote);
+      if (m.localChanged) {
+        data.progress[pid] = m.kid.progress;
+        data.rounds[pid] = m.kid.rounds;
+        saveLocal();
+        if (state.screen === "profiles" || state.screen === "skills") render();
+      }
+      return m.remoteBehind;
+    },
+    onChange: (fn) => changeListeners.push(fn),
+    setCloud(c) {
+      cloud = c;
+      if (state.screen === "profiles") render();
+    },
+  };
 
   function skillStats(pid, sid) {
     data.progress[pid] = data.progress[pid] || {};
@@ -96,7 +125,7 @@
         <span class="meta">Grade ${p.grade} · ${stars} ★</span>
       </button>`;
     }).join("");
-    app.innerHTML = `<h1>Math Quest</h1><p class="sub">Who's playing?</p><div class="profiles">${cards}</div>`;
+    app.innerHTML = `<h1>Math Quest</h1><p class="sub">Who's playing?</p><div class="profiles">${cards}</div>${cloudBar()}`;
     app.querySelectorAll(".profile").forEach((b) =>
       b.addEventListener("click", () => {
         state.profile = data.profiles.find((p) => p.id === b.dataset.pid);
@@ -106,6 +135,15 @@
       })
     );
   }
+
+  function cloudBar() {
+    const c = cloud;
+    if (c.status === "on") return `<div class="cloud">☁️ Progress is saved to the cloud</div>`;
+    if (c.status === "offline") return `<div class="cloud">☁️ Offline. Progress is saved here and will upload when you're back online</div>`;
+    if (c.status === "error") return `<div class="cloud warn">☁️ Cloud save had a problem${c.message ? `: ${escapeHtml(c.message)}` : ""}. Progress is still saved on this device.</div>`;
+    return "";
+  }
+  const escapeHtml = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
   function topbar(right = "") {
     const p = state.profile;

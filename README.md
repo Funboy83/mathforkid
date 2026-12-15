@@ -5,7 +5,7 @@ A math practice app for Nathan (3rd grade) and Ethan (2nd grade), made for a tab
 - One profile per kid on the same tablet. Each kid starts in their own grade but can open any grade.
 - 29 skills from the Common Core grade 2 and 3 math standards (see `skills.js`).
 - Rounds of 10 questions with a number keypad or big answer buttons, a hint after the first wrong try, streaks, and up to 3 stars per skill.
-- Progress (stars, scores, missed facts) is saved in the tablet's browser, ready for the parent page.
+- Progress (stars, scores, missed facts) is saved in the tablet's browser, and with cloud save turned on also in Firestore, so it follows the kids between the tablet and the computer.
 
 ## Teaching approach
 
@@ -19,13 +19,24 @@ A math practice app for Nathan (3rd grade) and Ethan (2nd grade), made for a tab
 
 It's plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browser, or serve the folder with any static host.
 
+## Cloud save
+
+Progress is stored in the Firestore database of the Firebase project `family-project-7e659`, one document per kid in the `kidMath` collection (`kidMath/nathan`, `kidMath/ethan`). There is no sign-in: `firestore.rules` lets anyone read and update the kids' documents in `kidMath` (no deleting), and leaves every other collection locked for other projects.
+
+- `firebase-config.js`: the web app's config. With an empty `apiKey`, cloud save is off and the app saves on the device only.
+- `cloud.js`: uploads changes a moment after each answer, and listens for changes from other devices.
+- `sync.js`: merges two copies of a kid's progress, keeping for each skill the copy with more practice.
+
+Setup steps for the Firebase console: [docs/firebase-setup.md](docs/firebase-setup.md).
+
 ## Check the questions
 
 ```
 node test/skills.test.js
+node test/sync.test.js
 ```
 
-Generates 2,000 questions per skill and checks every answer is valid.
+Generates 2,000 questions per skill and checks every answer is valid, then checks how progress from two devices is merged.
 
 ## Add a grade
 
