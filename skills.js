@@ -134,6 +134,18 @@
     return svgWrap(w * s + 10, h * s + 10, body);
   }
 
+  function lShapeSvg(W, H, w, h) {
+    // W × H rectangle with a w × h corner cut from the top right
+    const s = Math.min(30, 260 / Math.max(W, H));
+    let body = "";
+    for (let r = 0; r < H; r++)
+      for (let c = 0; c < W; c++) {
+        if (r < h && c >= W - w) continue;
+        body += `<rect x="${5 + c * s}" y="${5 + r * s}" width="${s}" height="${s}" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.5"/>`;
+      }
+    return svgWrap(W * s + 10, H * s + 10, body);
+  }
+
   function rectSvg(w, h, unit) {
     const sw = 60 + w * 16, sh = 30 + h * 12;
     return svgWrap(
@@ -326,6 +338,77 @@
       },
     },
 
+    {
+      id: "g2-missing", grade: 2, icon: "🔍", name: "Missing number",
+      gen() {
+        const a = R(2, 10), b = R(2, 10), c = a + b;
+        const kind = R(0, 2);
+        if (kind === 0) return { text: `${a} + ? = ${c}`, answer: String(b), key: `${a}+?=${c}`,
+          hint: `Count up from ${a} to ${c}. How many jumps?` };
+        if (kind === 1) return { text: `? + ${b} = ${c}`, answer: String(a), key: `?+${b}=${c}`,
+          hint: `Take it apart: ${c} − ${b} = ?` };
+        return { text: `${c} − ? = ${a}`, answer: String(b), key: `${c}-?=${a}`,
+          hint: `Think addition: ${a} + ? = ${c}` };
+      },
+    },
+    {
+      id: "g2-plus10", grade: 2, icon: "🚀", name: "Add or take away 10 and 100",
+      gen() {
+        const n = R(110, 889);
+        const step = pick([10, 100]);
+        if (Math.random() < 0.5) return { text: `${n} + ${step} = ?`, answer: String(n + step), key: `+${step}`,
+          hint: `Only the ${step === 10 ? "tens" : "hundreds"} digit goes up by 1.` };
+        return { text: `${n} − ${step} = ?`, answer: String(n - step), key: `-${step}`,
+          hint: `Only the ${step === 10 ? "tens" : "hundreds"} digit goes down by 1.` };
+      },
+    },
+    {
+      id: "g2-twostep", grade: 2, icon: "🪜", name: "Two-step word problems",
+      gen() {
+        const n = pick(NAMES), t = pick(THINGS);
+        const a = R(10, 40), b = R(3, 20);
+        if (Math.random() < 0.5) {
+          const c = R(2, a + b - 1);
+          return { text: `${n} has ${a} ${t}, gets ${b} more, then gives away ${c}. How many ${t} now?`, answer: String(a + b - c), key: "add-then-sub",
+            hint: `Step 1: ${a} + ${b} = ${a + b}. Step 2: take away ${c}.` };
+        }
+        const c = R(2, 15);
+        return { text: `${n} has ${a} ${t}. A friend gives ${b} and a cousin gives ${c}. How many ${t} now?`, answer: String(a + b + c), key: "add-add",
+          hint: `Add them one at a time: ${a} + ${b} = ${a + b}, then add ${c}.` };
+      },
+    },
+    {
+      id: "g2-change", grade: 2, icon: "💵", name: "Dollars and change",
+      gen() {
+        if (Math.random() < 0.5) {
+          const price = R(1, 19) * 5;
+          return { text: `A toy costs ${price}¢. You pay with a $1 bill (100¢). How much change?`, answer: String(100 - price), key: "change", unit: "¢",
+            hint: `Count up from ${price}¢ to 100¢.` };
+        }
+        const dollars = R(1, 2), q = R(0, 3), d = R(0, 4);
+        const total = dollars * 100 + q * 25 + d * 10;
+        const parts = [`${dollars} dollar bill${dollars > 1 ? "s" : ""}`];
+        if (q) parts.push(`${q} quarter${q > 1 ? "s" : ""}`);
+        if (d) parts.push(`${d} dime${d > 1 ? "s" : ""}`);
+        return { text: `How many cents? ${parts.join(" + ")}`, answer: String(total), key: "bills", unit: "¢",
+          hint: `A dollar is 100¢. Then add 25¢ for each quarter and 10¢ for each dime.` };
+      },
+    },
+    {
+      id: "g2-ampm", grade: 2, icon: "🌞", name: "AM or PM",
+      gen() {
+        const acts = [
+          ["eat breakfast", "7:00", "AM"], ["wake up", "6:30", "AM"], ["start school", "8:30", "AM"],
+          ["eat lunch", "12:15", "PM"], ["eat dinner", "6:00", "PM"], ["go to bed", "8:30", "PM"],
+          ["play at the park after lunch", "3:00", "PM"], ["brush your teeth before bed", "8:15", "PM"],
+          ["take the morning snack", "10:00", "AM"], ["see the moon", "9:00", "PM"],
+        ];
+        const [act, time, ans] = pick(acts);
+        return { text: `You ${act} at ${time}. Is it AM or PM?`, answer: ans, choices: ["AM", "PM"], key: ans,
+          hint: `AM is from midnight to noon (morning). PM is from noon to midnight (afternoon and night).` };
+      },
+    },
+
     // ===== 3rd grade =====
     {
       id: "g3-times", grade: 3, icon: "✖️", name: "Times tables",
@@ -513,6 +596,189 @@
         ];
         const [text, ans, choices, hint] = pick(qs);
         return { text, answer: ans, choices: shuffle(choices), key: ans, hint };
+      },
+    },
+    {
+      id: "g3-wholes", grade: 3, icon: "🥧", name: "Fractions and wholes",
+      gen() {
+        const d = pick([2, 3, 4, 6, 8]);
+        const kind = R(0, 3);
+        if (kind === 0) return { text: `How many 1/${d} pieces make 1 whole?`, answer: String(d), key: `1/${d}`,
+          hint: `1/${d} means the whole is cut into ${d} equal pieces.` };
+        if (kind === 1) return { text: `1 whole = ?/${d}`, answer: String(d), key: `whole=${d}/${d}`,
+          hint: `When the top and bottom are the same, it's 1 whole.` };
+        if (kind === 2) {
+          const w = R(2, 5);
+          return { text: `${w * d}/${d} = how many wholes?`, answer: String(w), key: `wholes/${d}`,
+            hint: `Every ${d} pieces of size 1/${d} make 1 whole. ${w * d} ÷ ${d} = ?` };
+        }
+        const w = R(2, 9);
+        return { text: `${w} = ?/1`, answer: String(w), key: "over-1",
+          hint: `Over 1 means the whole is not cut at all, so ${w} wholes is ${w}/1.` };
+      },
+    },
+    {
+      id: "g3-breakapart", grade: 3, icon: "🪓", name: "Break apart to multiply",
+      gen() {
+        const a = R(3, 9), b = R(6, 9), s = 5, t = b - s;
+        if (Math.random() < 0.5) return { text: `${a} × ${b} = ${a} × ${s} + ${a} × ?`, answer: String(t), key: `split${b}`,
+          hint: `${b} = ${s} + ?` };
+        return { text: `${a} × ${s} = ${a * s} and ${a} × ${t} = ${a * t}. So ${a} × ${b} = ?`, answer: String(a * b), key: `${a}x${b}`,
+          hint: `${s} + ${t} = ${b}, so add the two answers: ${a * s} + ${a * t}` };
+      },
+    },
+    {
+      id: "g3-lshape", grade: 3, icon: "📐", name: "Area of L-shapes",
+      gen() {
+        const W = R(4, 8), H = R(4, 7), w = R(1, W - 2), h = R(1, H - 2);
+        const ans = W * H - w * h;
+        return { text: "How many square units cover this shape?", svg: lShapeSvg(W, H, w, h), answer: String(ans), key: "L", unit: "sq",
+          hint: `Split it into two rectangles: ${W - w} × ${H} and ${w} × ${H - h}. Add the two areas.` };
+      },
+    },
+    {
+      id: "g3-mass", grade: 3, icon: "🧃", name: "Weight and liquids",
+      gen() {
+        const n = pick(NAMES);
+        const kind = R(0, 3);
+        if (kind === 0) {
+          const kg = R(2, 9), k = R(2, 5);
+          return { text: `A bag of rice weighs ${kg} kg. How much do ${k} bags weigh?`, answer: String(kg * k), key: "kg-groups", unit: "kg",
+            hint: `${k} bags of ${kg} kg: ${k} × ${kg}` };
+        }
+        if (kind === 1) {
+          const L = R(10, 30), out = R(2, L - 2);
+          return { text: `A tank holds ${L} liters of water. ${n} pours out ${out} liters. How many liters are left?`, answer: String(L - out), key: "L-sub", unit: "L",
+            hint: `${L} − ${out}` };
+        }
+        if (kind === 2) {
+          const k = R(2, 6), per = R(2, 9);
+          return { text: `${n} shares ${k * per} liters of juice equally into ${k} jugs. How many liters in each jug?`, answer: String(per), key: "L-share", unit: "L",
+            hint: `Share equally means divide: ${k * per} ÷ ${k}` };
+        }
+        const qs = [
+          ["Which weighs about 1 gram?", "a paper clip", ["a paper clip", "a dog", "a bike", "a car"]],
+          ["Which weighs about 1 kilogram?", "a book", ["a book", "a feather", "a truck", "a grain of rice"]],
+          ["Which holds about 1 liter?", "a water bottle", ["a water bottle", "a bathtub", "a spoon", "a swimming pool"]],
+          ["Which is heavier?", "1 kilogram", ["1 kilogram", "1 gram"]],
+        ];
+        const [text, ans, choices] = pick(qs);
+        return { text, answer: ans, choices: shuffle(choices), key: "estimate",
+          hint: `A gram is tiny (a paper clip). A kilogram is 1,000 grams (a big book). A liter fills a big water bottle.` };
+      },
+    },
+    {
+      id: "g3-patterns", grade: 3, icon: "🔢", name: "Number patterns",
+      gen() {
+        if (Math.random() < 0.7) {
+          const step = R(3, 9), start = step * R(1, 4);
+          const seq = [0, 1, 2, 3].map((i) => start + i * step);
+          return { text: `${seq.join(", ")}, ?`, answer: String(start + 4 * step), key: `by${step}`,
+            hint: `What do you add each time? ${seq[1]} − ${seq[0]} = ${step}` };
+        }
+        const qs = [
+          ["odd + odd is always…", "even", "3 + 5 = 8, 7 + 9 = 16. Try a few!"],
+          ["even + even is always…", "even", "2 + 4 = 6, 8 + 6 = 14. Try a few!"],
+          ["odd + even is always…", "odd", "3 + 4 = 7, 5 + 2 = 7. Try a few!"],
+          ["4 × any number is always…", "even", "4 × 3 = 12, 4 × 5 = 20. Look at the ones digit."],
+          ["odd × odd is always…", "odd", "3 × 5 = 15, 7 × 3 = 21. Try a few!"],
+        ];
+        const [text, ans, hint] = pick(qs);
+        return { text, answer: ans, choices: ["odd", "even"], key: text, hint };
+      },
+    },
+
+    // ===== 4th grade (stretch: next steps after 3rd grade) =====
+    {
+      id: "g4-mult", grade: 4, icon: "💪", name: "Multiply big numbers",
+      gen() {
+        const big = Math.random() < 0.6 ? R(12, 99) : R(101, 999), b = R(2, big > 99 ? 6 : 9);
+        const h = Math.floor(big / 100) * 100, t = Math.floor((big % 100) / 10) * 10, o = big % 10;
+        const parts = [h, t, o].filter(Boolean);
+        return { text: `${big} × ${b} = ?`, answer: String(big * b), key: big > 99 ? "3x1" : "2x1",
+          hint: `Break it apart: ${parts.map((p) => `${p} × ${b} = ${p * b}`).join(", ")}. Then add them up.` };
+      },
+    },
+    {
+      id: "g4-divide", grade: 4, icon: "🍰", name: "Divide big numbers",
+      gen() {
+        const b = R(2, 9), q = R(11, Math.floor(999 / b)), a = b * q;
+        const tens = Math.floor(q / 10) * 10;
+        return { text: `${a} ÷ ${b} = ?`, answer: String(q), key: `/${b}`,
+          hint: `${b} × ${tens} = ${b * tens}. What's left is ${a - b * tens}. Divide that by ${b} and add it to ${tens}.` };
+      },
+    },
+    {
+      id: "g4-addfrac", grade: 4, icon: "🍫", name: "Add & subtract fractions",
+      gen() {
+        const d = pick([3, 4, 5, 6, 8, 10, 12]);
+        const a = R(1, d - 1), b = R(1, d - a);
+        if (Math.random() < 0.5) return { text: `${a}/${d} + ${b}/${d} = ?/${d}`, answer: String(a + b), key: "add-same",
+          hint: `The pieces are the same size (1/${d}), so just add the tops: ${a} + ${b}` };
+        const top = a + b;
+        return { text: `${top}/${d} − ${b}/${d} = ?/${d}`, answer: String(a), key: "sub-same",
+          hint: `Same size pieces, so subtract the tops: ${top} − ${b}` };
+      },
+    },
+    {
+      id: "g4-decimals", grade: 4, icon: "🧪", name: "Decimals",
+      gen() {
+        const fmt = (h) => (h % 10 === 0 ? (h / 100).toFixed(1) : (h / 100).toFixed(2));
+        const kind = R(0, 2);
+        if (kind === 0) {
+          const t = R(1, 9);
+          return { text: `0.${t} = ?/10`, answer: String(t), key: "tenths", hint: `The first digit after the point is tenths.` };
+        }
+        if (kind === 1) {
+          const h = R(1, 99);
+          return { text: `${fmt(h)} = ?/100`, answer: String(h), key: h % 10 === 0 ? "tenths-as-hundredths" : "hundredths",
+            hint: h % 10 === 0 ? `${fmt(h)} is ${h / 10} tenths, and each tenth is 10 hundredths.` : `Two digits after the point are hundredths.` };
+        }
+        const t = R(1, 9) * 10, x = R(1, 99);
+        const [a, b] = Math.random() < 0.5 ? [t, x] : [x, t];
+        const ans = a > b ? ">" : a < b ? "<" : "=";
+        return { text: `${fmt(a)}  ☐  ${fmt(b)}`, answer: ans, choices: [">", "<", "="], key: "compare",
+          hint: `Write both with two digits: ${(a / 100).toFixed(2)} and ${(b / 100).toFixed(2)}. Then compare like whole numbers.` };
+      },
+    },
+    {
+      id: "g4-factors", grade: 4, icon: "🧮", name: "Factors and multiples",
+      gen() {
+        const factorsOf = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((f) => n % f === 0);
+        const kind = R(0, 2);
+        if (kind === 0) {
+          const n = pick([12, 18, 20, 24, 30, 36, 40, 42, 48]), f = R(2, 9);
+          return { text: `Is ${f} a factor of ${n}?`, answer: n % f === 0 ? "yes" : "no", choices: ["yes", "no"], key: `${f}|${n}`,
+            hint: `Can you split ${n} into equal groups of ${f}? Try ${n} ÷ ${f}.` };
+        }
+        if (kind === 1) {
+          const n = pick([6, 8, 10, 12, 15, 16, 18, 20, 24]);
+          const fs = factorsOf(n);
+          const pairs = fs.filter((f) => f * f <= n).map((f) => `${f} × ${n / f}`);
+          return { text: `How many factors does ${n} have?`, answer: String(fs.length), key: `count${n}`,
+            hint: `Find the pairs that multiply to ${n}: ${pairs.join(", ")}. Count every different number.` };
+        }
+        const m = R(3, 9), k = R(3, 9);
+        return { text: `What is the next multiple of ${m} after ${m * k}?`, answer: String(m * (k + 1)), key: `mult${m}`,
+          hint: `Multiples of ${m} go up by ${m}: ${m * k} + ${m}` };
+      },
+    },
+    {
+      id: "g4-round", grade: 4, icon: "🌍", name: "Big numbers & rounding",
+      gen() {
+        const n = R(1000, 98999);
+        const shown = n.toLocaleString("en-US");
+        if (Math.random() < 0.3) {
+          const place = pick(["thousands", "ten thousands"]);
+          const digit = place === "thousands" ? Math.floor(n / 1000) % 10 : Math.floor(n / 10000);
+          if (digit === 0) return { text: `In ${shown}, what digit is in the thousands place?`, answer: String(Math.floor(n / 1000) % 10), key: "thousands",
+            hint: `From the right: ones, tens, hundreds, thousands.` };
+          return { text: `In ${shown}, what digit is in the ${place} place?`, answer: String(digit), key: place,
+            hint: `From the right: ones, tens, hundreds, thousands, ten thousands.` };
+        }
+        const to = pick([100, 1000]);
+        return { text: `Round ${shown} to the nearest ${to.toLocaleString("en-US")}.`, answer: String(Math.round(n / to) * to), key: `nearest${to}`,
+          hint: `Look at the ${to === 100 ? "tens" : "hundreds"} digit. 5 or more rounds up, 4 or less rounds down.` };
       },
     },
   ];

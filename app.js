@@ -15,6 +15,14 @@
   };
   const REVIEW_MAX = 10; // missed questions kept per skill for spaced review
   const MASTERY_ROUNDS = 2; // rounds of 9+/10 needed to call a skill mastered
+  const SPRINT_SECONDS = 60;
+  // Facts used in each grade's Speed sprint (fluency practice: beat your own best, no hints).
+  const SPRINT_POOLS = { 2: ["g2-facts20", "g2-missing"], 3: ["g3-times", "g3-divide"], 4: ["g3-times", "g3-divide", "g3-mult10"] };
+  // Sticker book: one new sticker for every 3 stars earned.
+  const STARS_PER_STICKER = 3;
+  const STICKERS = ["🐶", "🐱", "🐰", "🦊", "🐼", "🐨", "🐯", "🦁", "🐸", "🐵", "🐧", "🐢", "🐙", "🦋", "🐞",
+    "🦄", "🐲", "🦖", "🐬", "🦉", "🌈", "⭐", "🌙", "☀️", "🌻", "🍀", "🍉", "🍓", "🍩", "🧁",
+    "🚀", "🛸", "🚂", "🚒", "🏎️", "⚽", "🏀", "🎸", "🎨", "🖍️", "🏰", "🗺️", "💎", "👑", "🏆"];
   function load() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
@@ -79,6 +87,30 @@
     };
   }
 
+  // Speed sprint: as many facts as you can in 60 seconds. No hints, just beat your own best.
+  function sprintSkill(grade) {
+    const pool = (SPRINT_POOLS[grade] || []).map((id) => skills.find((s) => s.id === id)).filter(Boolean);
+    if (!pool.length) return null;
+    return {
+      id: `sprint-g${grade}`, grade, icon: "⚡", name: "Speed sprint", sprint: true, pool,
+      gen() {
+        const src = pick(pool);
+        return Object.assign(src.gen(), { skillId: src.id });
+      },
+    };
+  }
+
+  const totalStars = (pid) => Object.values(data.progress[pid] || {}).reduce((s, x) => s + (x.bestStars || 0), 0);
+  const stickerCount = (pid) => Math.min(STICKERS.length, Math.floor(totalStars(pid) / STARS_PER_STICKER));
+
+  // Remember a missed question so it comes back in a later round.
+  function addToReview(st, q) {
+    if (st.review.some((it) => sameQ(it.q, q))) return;
+    const { skillId, isReview, from, ...plain } = q;
+    st.review.push({ q: plain, addedAt: data.rounds[state.profile.id] || 0 });
+    if (st.review.length > REVIEW_MAX) st.review.shift();
+  }
+
   // Spaced review: a question missed in an earlier round comes back in a later one.
   function takeReview() {
     const pid = state.profile.id, r = state.round;
@@ -113,13 +145,14 @@
     if (state.screen === "skills") return renderSkills();
     if (state.screen === "practice") return renderPractice();
     if (state.screen === "result") return renderResult();
+    if (state.screen === "sprint") return renderSprint();
+    if (state.screen === "stickers") return renderStickers();
     if (state.screen === "draw") return window.DrawPad.open(app, state.profile, () => { state.screen = "skills"; render(); });
   }
 
   function renderProfiles() {
     const cards = data.profiles.map((p) => {
-      const prog = data.progress[p.id] || {};
-      const stars = Object.values(prog).reduce((s, x) => s + (x.bestStars || 0), 0);
+      const stars = totalStars(p.id);
       return `<button class="profile" data-pid="${p.id}">
         <span class="avatar">${p.avatar}</span>
         <span class="name">${p.name}</span>
@@ -163,9 +196,18 @@
     const gradeSkills = skills.filter((s) => s.grade === state.grade);
     const nextUp = state.grade === p.grade ? gradeSkills.find((s) => !isMastered(prog[s.id])) : null;
     const mix = mixedSkill(state.grade);
-    const tiles = [mix, ...gradeSkills].map((s) => {
+    const sprint = sprintSkill(state.grade);
+    const tiles = [mix, sprint, ...gradeSkills].filter(Boolean).map((s) => {
       const st = prog[s.id];
       const toReview = st && st.review ? st.review.length : 0;
+      if (s.sprint) {
+        return `<button class="skill" data-sid="${s.id}">
+          <span class="badge">${SPRINT_SECONDS} seconds</span>
+          <span class="icon">${s.icon}</span>
+          <span class="label">${s.name}</span>
+          <span class="best">${st && st.bestScore ? `🏆 Best: ${st.bestScore}` : "Beat your best!"}</span>
+        </button>`;
+      }
       const badge = s.mixed ? '<span class="badge">All skills</span>'
         : isMastered(st) ? '<span class="badge done">🏅 Mastered</span>'
         : nextUp && nextUp.id === s.id ? '<span class="badge next">👉 Next up</span>'
@@ -177,15 +219,118 @@
         <span class="stars">${starsHtml(st ? st.bestStars : 0)}</span>
       </button>`;
     }).join("");
-    state.mix = mix;
-    app.innerHTML = `${topbar('<button class="pill draw-pill" data-act="draw">🎨 Draw</button>')}<div class="tabs">${tabs}</div><div class="skills">${tiles}</div>`;
+    const special = [mix, sprint].filter(Boolean);
+    const actions = `<div class="top-actions">
+      <button class="pill draw-pill" data-act="stickers">🌟 Stickers ${stickerCount(p.id)}</button>
+      <button class="pill draw-pill" data-act="draw">🎨 Draw</button>
+    </div>`;
+    app.innerHTML = `${topbar(actions)}<div class="tabs">${tabs}</div><div class="skills">${tiles}</div>`;
     app.querySelector('[data-act="back"]').onclick = () => { state.screen = "profiles"; render(); };
+    app.querySelector('[data-act="stickers"]').onclick = () => { state.screen = "stickers"; render(); };
     app.querySelector('[data-act="draw"]').onclick = () => { state.screen = "draw"; render(); };
     app.querySelectorAll(".tab").forEach((t) => (t.onclick = () => { state.grade = Number(t.dataset.grade); render(); }));
-    app.querySelectorAll(".skill").forEach((t) => (t.onclick = () => startRound(t.dataset.sid === state.mix.id ? state.mix : skills.find((s) => s.id === t.dataset.sid))));
+    app.querySelectorAll(".skill").forEach((t) => (t.onclick = () => startRound(special.find((s) => s.id === t.dataset.sid) || skills.find((s) => s.id === t.dataset.sid))));
+  }
+
+  function renderStickers() {
+    const p = state.profile;
+    const have = stickerCount(p.id);
+    const toNext = STARS_PER_STICKER - (totalStars(p.id) % STARS_PER_STICKER);
+    const cells = STICKERS.map((s, i) => (i < have ? `<div class="sticker">${s}</div>` : '<div class="sticker locked">?</div>')).join("");
+    app.innerHTML = `${topbar()}
+      <h1>🌟 ${escapeHtml(p.name)}'s stickers</h1>
+      <p class="sub">${have} of ${STICKERS.length} collected · ${have < STICKERS.length ? `${toNext} more ★ for the next one` : "You found them all!"}</p>
+      <div class="sticker-book">${cells}</div>
+      <p class="sub">Earn stars in any skill. Every ${STARS_PER_STICKER} stars opens a new sticker.</p>`;
+    app.querySelector('[data-act="back"]').onclick = () => { state.screen = "skills"; render(); };
+  }
+
+  // ---------- Speed sprint ----------
+  function startSprint(skill) {
+    clearInterval(state.timer);
+    state.skill = skill;
+    state.round = { sprint: true, n: 0, score: 0, input: "", flash: null, endAt: Date.now() + SPRINT_SECONDS * 1000, startStickers: stickerCount(state.profile.id) };
+    state.screen = "sprint";
+    nextSprintQuestion();
+    state.timer = setInterval(() => {
+      const left = Math.max(0, Math.ceil((state.round.endAt - Date.now()) / 1000));
+      const el = app.querySelector(".timer");
+      if (el) el.textContent = `⏱️ ${left}`;
+      if (left <= 0) finishSprint();
+    }, 200);
+  }
+
+  function nextSprintQuestion() {
+    const r = state.round;
+    let q, tries = 0;
+    do { q = state.skill.gen(); } while (r.q && sameQ(q, r.q) && ++tries < 10);
+    r.q = q;
+    r.input = "";
+    render();
+  }
+
+  function renderSprint() {
+    const r = state.round, q = r.q;
+    const left = Math.max(0, Math.ceil((r.endAt - Date.now()) / 1000));
+    const flash = r.flash ? `<div class="feedback ${r.flash.type} pop">${r.flash.msg}</div>` : '<div class="feedback-space"></div>';
+    app.innerHTML = `
+      ${topbar(`<span class="pill timer">⏱️ ${left}</span>`)}
+      <div class="qcard">
+        <div style="color:var(--muted);font-weight:700">⚡ Speed sprint · ${r.score} right</div>
+        <div class="qtext">${q.text}</div>
+        <div class="answer-box">${r.input || '<span class="placeholder">?</span>'}</div>
+        <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button class="key" data-k="${d}">${d}</button>`).join("")}
+          <button class="key" data-k="del">⌫</button><button class="key" data-k="0">0</button><button class="key go" data-k="ok">✓</button></div>
+        ${flash}
+      </div>`;
+    app.querySelector('[data-act="back"]').onclick = () => { clearInterval(state.timer); state.screen = "skills"; render(); };
+    app.querySelectorAll(".key").forEach((b) => (b.onclick = () => sprintKey(b.dataset.k)));
+  }
+
+  function sprintKey(k) {
+    const r = state.round;
+    if (state.screen !== "sprint") return;
+    if (k === "del") r.input = r.input.slice(0, -1);
+    else if (k !== "ok") { if (r.input.length < 5) r.input = (r.input === "0" ? "" : r.input) + k; }
+    else if (r.input) {
+      const q = r.q;
+      const st = skillStats(state.profile.id, q.skillId);
+      st.asked++;
+      r.n++;
+      if (r.input === q.answer) {
+        r.score++;
+        st.firstTry++;
+        r.flash = { type: "good", msg: `✅ ${pick(cheers)}` };
+      } else {
+        st.missed[q.key] = (st.missed[q.key] || 0) + 1;
+        addToReview(st, q);
+        r.flash = { type: "bad", msg: `${q.text.replace("?", `<b>${q.answer}</b>`)}` };
+      }
+      save();
+      return nextSprintQuestion();
+    }
+    render();
+  }
+
+  function finishSprint() {
+    clearInterval(state.timer);
+    const r = state.round;
+    const st = skillStats(state.profile.id, state.skill.id);
+    r.newBest = r.score > (st.bestScore || 0) && r.score > 0;
+    r.prevBest = st.bestScore || 0;
+    st.bestScore = Math.max(st.bestScore || 0, r.score);
+    st.rounds++;
+    st.asked += r.n;
+    st.history.push({ at: new Date().toISOString(), score: r.score, total: r.n });
+    if (st.history.length > 50) st.history.shift();
+    data.rounds[state.profile.id] = (data.rounds[state.profile.id] || 0) + 1;
+    save();
+    state.screen = "result";
+    render();
   }
 
   function startRound(skill) {
+    if (skill.sprint) return startSprint(skill);
     state.skill = skill;
     state.round = { n: 0, score: 0, streak: 0, bestStreak: 0, missedKeys: [], usedReview: [] };
     state.screen = "practice";
@@ -283,11 +428,7 @@
     } else {
       st.asked++;
       st.missed[q.key] = (st.missed[q.key] || 0) + 1;
-      if (!st.review.some((it) => sameQ(it.q, q))) {
-        const { skillId, isReview, from, ...plain } = q;
-        st.review.push({ q: plain, addedAt: data.rounds[state.profile.id] || 0 });
-        if (st.review.length > REVIEW_MAX) st.review.shift();
-      }
+      addToReview(st, q);
       r.missedKeys.push(q.text);
       if (q.choices) r.picked.push(ans);
       r.done = true;
@@ -302,6 +443,7 @@
     const r = state.round;
     const st = skillStats(state.profile.id, state.skill.id);
     const stars = starsFor(r.score);
+    const stickersBefore = stickerCount(state.profile.id);
     r.stars = stars;
     r.newBest = stars > st.bestStars;
     const wasMastered = isMastered(st);
@@ -310,6 +452,8 @@
     r.justMastered = !state.skill.mixed && !wasMastered && isMastered(st);
     data.rounds[state.profile.id] = (data.rounds[state.profile.id] || 0) + 1;
     st.bestStars = Math.max(st.bestStars, stars);
+    const stickersNow = stickerCount(state.profile.id);
+    r.newSticker = stickersNow > stickersBefore ? STICKERS[stickersNow - 1] : null;
     st.history.push({ at: new Date().toISOString(), score: r.score, total: ROUND });
     if (st.history.length > 50) st.history.shift();
     save();
@@ -317,10 +461,44 @@
     render();
   }
 
+  // A shower of emoji for a great result. Purely decorative, ignores taps.
+  function confetti() {
+    const bits = ["⭐", "🎉", "✨", "🌟", "🎊"];
+    return `<div class="confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) =>
+      `<span style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 0.8).toFixed(2)}s;font-size:${1.2 + Math.random() * 1.4}rem">${bits[i % bits.length]}</span>`).join("")}</div>`;
+  }
+
+  function wireResult() {
+    app.querySelector('[data-act="back"]').onclick = () => { state.screen = "skills"; render(); };
+    app.querySelector('[data-act="again"]').onclick = () => startRound(state.skill);
+    app.querySelector('[data-act="skills"]').onclick = () => { state.screen = "skills"; render(); };
+  }
+
+  function renderSprintResult() {
+    const r = state.round;
+    const msg = r.newBest ? (r.prevBest ? `🎉 New best! Up from ${r.prevBest}.` : "🎉 Your first score! Try to beat it next time.")
+      : `Your best is ${skillStats(state.profile.id, state.skill.id).bestScore}. Keep practicing to beat it!`;
+    app.innerHTML = `${topbar()}
+      ${r.newBest ? confetti() : ""}
+      <div class="result pop">
+        <div style="font-size:3rem">⚡</div>
+        <div class="score">${r.score} right in ${SPRINT_SECONDS} seconds</div>
+        <div class="msg">${msg}</div>
+        ${r.n - r.score > 0 ? `<div class="msg">The ones you missed will come back for review.</div>` : ""}
+        <div class="row">
+          <button class="btn primary" data-act="again">Go again</button>
+          <button class="btn" data-act="skills">Pick another</button>
+        </div>
+      </div>`;
+    wireResult();
+  }
+
   function renderResult() {
     const r = state.round;
+    if (r.sprint) return renderSprintResult();
     const msg = r.stars === 3 ? "Amazing! You're a math star! 🌟" : r.stars === 2 ? "Great work! Keep going for 3 stars!" : r.stars === 1 ? "Good try! Practice makes you stronger 💪" : "Let's practice this one again. You can do it!";
     app.innerHTML = `${topbar()}
+      ${r.stars === 3 || r.justMastered ? confetti() : ""}
       <div class="result pop">
         <div style="font-size:3rem">${state.skill.icon}</div>
         <div class="big-stars">${starsHtml(r.stars)}</div>
@@ -328,14 +506,13 @@
         ${r.bestStreak >= 3 ? `<div class="msg">🔥 Best streak: ${r.bestStreak} in a row</div>` : ""}
         ${r.justMastered ? `<div class="msg">🏅 You mastered ${state.skill.name}! Time to try the next skill.</div>` : r.newBest ? `<div class="msg">🎉 New best for ${state.skill.name}!</div>` : ""}
         <div class="msg">${msg}</div>
+        ${r.newSticker ? `<div class="new-sticker pop"><span>${r.newSticker}</span>You got a new sticker!</div>` : ""}
         <div class="row">
           <button class="btn primary" data-act="again">Play again</button>
           <button class="btn" data-act="skills">Pick another</button>
         </div>
       </div>`;
-    app.querySelector('[data-act="back"]').onclick = () => { state.screen = "skills"; render(); };
-    app.querySelector('[data-act="again"]').onclick = () => startRound(state.skill);
-    app.querySelector('[data-act="skills"]').onclick = () => { state.screen = "skills"; render(); };
+    wireResult();
   }
 
   // read-only hook for automated tests
