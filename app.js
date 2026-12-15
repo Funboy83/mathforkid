@@ -147,6 +147,7 @@
     if (state.screen === "result") return renderResult();
     if (state.screen === "sprint") return renderSprint();
     if (state.screen === "stickers") return renderStickers();
+    if (state.screen === "draw") return window.DrawPad.open(app, state.profile, () => { state.screen = "skills"; render(); });
   }
 
   function renderProfiles() {
@@ -219,10 +220,14 @@
       </button>`;
     }).join("");
     const special = [mix, sprint].filter(Boolean);
-    const stickerBtn = `<button class="back" data-act="stickers">🎨 Stickers ${stickerCount(p.id)}</button>`;
-    app.innerHTML = `${topbar(stickerBtn)}<div class="tabs">${tabs}</div><div class="skills">${tiles}</div>`;
+    const actions = `<div class="top-actions">
+      <button class="pill draw-pill" data-act="stickers">🌟 Stickers ${stickerCount(p.id)}</button>
+      <button class="pill draw-pill" data-act="draw">🎨 Draw</button>
+    </div>`;
+    app.innerHTML = `${topbar(actions)}<div class="tabs">${tabs}</div><div class="skills">${tiles}</div>`;
     app.querySelector('[data-act="back"]').onclick = () => { state.screen = "profiles"; render(); };
     app.querySelector('[data-act="stickers"]').onclick = () => { state.screen = "stickers"; render(); };
+    app.querySelector('[data-act="draw"]').onclick = () => { state.screen = "draw"; render(); };
     app.querySelectorAll(".tab").forEach((t) => (t.onclick = () => { state.grade = Number(t.dataset.grade); render(); }));
     app.querySelectorAll(".skill").forEach((t) => (t.onclick = () => startRound(special.find((s) => s.id === t.dataset.sid) || skills.find((s) => s.id === t.dataset.sid))));
   }
@@ -233,7 +238,7 @@
     const toNext = STARS_PER_STICKER - (totalStars(p.id) % STARS_PER_STICKER);
     const cells = STICKERS.map((s, i) => (i < have ? `<div class="sticker">${s}</div>` : '<div class="sticker locked">?</div>')).join("");
     app.innerHTML = `${topbar()}
-      <h1>🎨 ${escapeHtml(p.name)}'s stickers</h1>
+      <h1>🌟 ${escapeHtml(p.name)}'s stickers</h1>
       <p class="sub">${have} of ${STICKERS.length} collected · ${have < STICKERS.length ? `${toNext} more ★ for the next one` : "You found them all!"}</p>
       <div class="sticker-book">${cells}</div>
       <p class="sub">Earn stars in any skill. Every ${STARS_PER_STICKER} stars opens a new sticker.</p>`;
