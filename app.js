@@ -34,7 +34,7 @@
   const changeListeners = [];
 
   // ---------- Bridge for cloud save (cloud.js) ----------
-  let cloud = { status: "off" }; // off | signedOut | on | offline | denied | error
+  let cloud = { status: "off" }; // off | on | offline | error
   window.MathQuestData = {
     profiles: () => data.profiles.map((p) => ({ ...p })),
     kid: (pid) => ({ progress: data.progress[pid] || {}, rounds: data.rounds[pid] || 0 }),
@@ -126,10 +126,6 @@
       </button>`;
     }).join("");
     app.innerHTML = `<h1>Math Quest</h1><p class="sub">Who's playing?</p><div class="profiles">${cards}</div>${cloudBar()}`;
-    const signIn = app.querySelector('[data-act="cloud-in"]');
-    if (signIn) signIn.onclick = () => cloud.signIn();
-    const signOut = app.querySelector('[data-act="cloud-out"]');
-    if (signOut) signOut.onclick = () => cloud.signOut();
     app.querySelectorAll(".profile").forEach((b) =>
       b.addEventListener("click", () => {
         state.profile = data.profiles.find((p) => p.id === b.dataset.pid);
@@ -141,14 +137,11 @@
   }
 
   function cloudBar() {
-    const c = cloud, who = c.email ? ` · ${escapeHtml(c.email)}` : "";
-    const out = '<button class="link" data-act="cloud-out">Sign out</button>';
-    if (c.status === "off") return "";
-    if (c.status === "signedOut") return `<div class="cloud">☁️ Progress is saved on this device only. <button class="link" data-act="cloud-in">Turn on cloud save</button></div>`;
-    if (c.status === "on") return `<div class="cloud">☁️ Cloud save is on${who} ${out}</div>`;
-    if (c.status === "offline") return `<div class="cloud">☁️ Offline. Progress is saved here and will upload when you're back online${who} ${out}</div>`;
-    if (c.status === "denied") return `<div class="cloud warn">☁️ This Google account${who} isn't allowed to use cloud save. ${out}</div>`;
-    return `<div class="cloud warn">☁️ Cloud save had a problem${c.message ? `: ${escapeHtml(c.message)}` : ""}. Progress is still saved on this device. ${c.email ? out : '<button class="link" data-act="cloud-in">Try again</button>'}</div>`;
+    const c = cloud;
+    if (c.status === "on") return `<div class="cloud">☁️ Progress is saved to the cloud</div>`;
+    if (c.status === "offline") return `<div class="cloud">☁️ Offline. Progress is saved here and will upload when you're back online</div>`;
+    if (c.status === "error") return `<div class="cloud warn">☁️ Cloud save had a problem${c.message ? `: ${escapeHtml(c.message)}` : ""}. Progress is still saved on this device.</div>`;
+    return "";
   }
   const escapeHtml = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 

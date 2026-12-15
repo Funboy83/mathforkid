@@ -21,10 +21,10 @@ It's plain HTML, CSS and JavaScript with no build step. Open `index.html` in a b
 
 ## Cloud save
 
-Optional. Progress is stored in the Firestore database of the Firebase project `family-project-7e659`, one document per kid in the `kidMath` collection (`kidMath/nathan`, `kidMath/ethan`). The parent signs in with Google once per device; `firestore.rules` only lets the listed Google accounts read or write `kidMath`, and leaves room for other projects in their own collections.
+Progress is stored in the Firestore database of the Firebase project `family-project-7e659`, one document per kid in the `kidMath` collection (`kidMath/nathan`, `kidMath/ethan`). There is no sign-in: `firestore.rules` lets anyone read and update the kids' documents in `kidMath` (no deleting), and leaves every other collection locked for other projects.
 
 - `firebase-config.js`: the web app's config. With an empty `apiKey`, cloud save is off and the app saves on the device only.
-- `cloud.js`: signs in, uploads changes a moment after each answer, and listens for changes from other devices.
+- `cloud.js`: uploads changes a moment after each answer, and listens for changes from other devices.
 - `sync.js`: merges two copies of a kid's progress, keeping for each skill the copy with more practice.
 
 Setup steps for the Firebase console: [docs/firebase-setup.md](docs/firebase-setup.md).
