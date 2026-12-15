@@ -113,6 +113,7 @@
     if (state.screen === "skills") return renderSkills();
     if (state.screen === "practice") return renderPractice();
     if (state.screen === "result") return renderResult();
+    if (state.screen === "draw") return window.DrawPad.open(app, state.profile, () => { state.screen = "skills"; render(); });
   }
 
   function renderProfiles() {
@@ -177,8 +178,9 @@
       </button>`;
     }).join("");
     state.mix = mix;
-    app.innerHTML = `${topbar()}<div class="tabs">${tabs}</div><div class="skills">${tiles}</div>`;
+    app.innerHTML = `${topbar('<button class="pill draw-pill" data-act="draw">🎨 Draw</button>')}<div class="tabs">${tabs}</div><div class="skills">${tiles}</div>`;
     app.querySelector('[data-act="back"]').onclick = () => { state.screen = "profiles"; render(); };
+    app.querySelector('[data-act="draw"]').onclick = () => { state.screen = "draw"; render(); };
     app.querySelectorAll(".tab").forEach((t) => (t.onclick = () => { state.grade = Number(t.dataset.grade); render(); }));
     app.querySelectorAll(".skill").forEach((t) => (t.onclick = () => startRound(t.dataset.sid === state.mix.id ? state.mix : skills.find((s) => s.id === t.dataset.sid))));
   }

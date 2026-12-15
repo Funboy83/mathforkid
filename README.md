@@ -7,6 +7,10 @@ A math practice app for Nathan (3rd grade) and Ethan (2nd grade), made for a tab
 - Rounds of 10 questions with a number keypad or big answer buttons, a hint after the first wrong try, streaks, and up to 3 stars per skill.
 - Progress (stars, scores, missed facts) is saved in the tablet's browser, and with cloud save turned on also in Firestore, so it follows the kids between the tablet and the computer.
 
+## Drawing studio
+
+Each kid has a 🎨 Draw button on their skills screen (`draw.js`). It's a finger-drawing pad with a pen, rainbow brush, paint bucket, eraser, shape stamps (each shape says how many sides and corners it has), emoji stickers, and symmetry modes (mirror, 4 ways, snowflake) that show the lines of symmetry. Drawings save to "My drawings" on the tablet (up to 30 per kid, kept automatically when the kid leaves the page), where they can be reopened, downloaded or deleted. Drawings are not in cloud save.
+
 ## Teaching approach
 
 - **Type the answer, don't pick it.** Arithmetic, word problems, rounding and clock reading use a number keypad, because recalling an answer builds memory better than recognizing it (retrieval practice and the generation effect). Multiple choice is kept for symbols and pictures that are hard to type: >, <, =, odd/even, fractions and shape names.
