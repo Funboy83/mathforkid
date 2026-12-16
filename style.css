@@ -197,3 +197,54 @@ h1 { font-size: 2.2rem; margin: 12px 0 4px; text-align: center; }
 .dnote { text-align: center; color: var(--muted); font-weight: 700; margin-top: 18px; }
 
 .top-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* 🎯 Power-up path (boost.js) */
+.q-svg.wide { max-width: 600px; }
+.pu-banner {
+  width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; margin: 0 0 16px;
+  background: linear-gradient(120deg, #5b4bdb, #8a5bdb); color: #fff; border-radius: var(--radius); padding: 14px 20px;
+  box-shadow: 0 5px 0 #3c2fa8;
+}
+.pu-banner b { display: block; font-size: 1.35rem; }
+.pu-banner small { display: block; font-weight: 700; opacity: .9; font-size: 1rem; }
+.pu-banner .pu-go { margin-left: auto; font-size: 1.6rem; }
+.pu-big { font-size: 3rem; line-height: 1; }
+.pu-hero { text-align: center; margin-bottom: 18px; }
+.pu-hero .next { white-space: normal; }
+.pu-path { display: flex; flex-direction: column; gap: 10px; max-width: 620px; margin: 0 auto; }
+.pu-node {
+  display: flex; align-items: center; gap: 12px; text-align: left; background: var(--card); border-radius: 18px;
+  padding: 10px 14px; box-shadow: 0 4px 0 var(--accent-soft); border-left: 8px solid #d8d4ec;
+}
+.pu-node.strong { border-left-color: var(--good); }
+.pu-node.growing { border-left-color: var(--star); }
+.pu-node.help { border-left-color: var(--bar1); }
+.pu-node.is-next { outline: 4px solid var(--accent); }
+.pu-step { width: 30px; height: 30px; border-radius: 50%; background: var(--bg); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.pu-icon { font-size: 1.9rem; }
+.pu-name { font-weight: 800; font-size: 1.1rem; flex: 1; }
+.pu-name small { display: block; color: var(--muted); font-size: .9rem; }
+.pu-lvl { color: var(--accent); letter-spacing: 3px; font-size: 1.1rem; }
+.pu-speak { background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; font-size: 1.1rem; vertical-align: middle; }
+.pu-example { text-align: left; }
+.pu-ex-title { font-size: 1.5rem; font-weight: 800; text-align: center; }
+.pu-example .tip { text-align: center; margin: 2px 0 10px; }
+.pu-ex-step { border-top: 2px dashed var(--accent-soft); padding: 8px 0; }
+.pu-ex-step p { font-size: 1.3rem; font-weight: 700; margin: 6px 0; line-height: 1.4; }
+.pu-num { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; align-items: center; justify-content: center; font-size: 1rem; margin-right: 4px; }
+.feedback .q-svg { margin-top: 8px; color: var(--text); }
+
+/* 👪 Grown-ups page */
+.pg-kid { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 0 var(--accent-soft); user-select: text; }
+.pg-kid h2 { margin: 0 0 4px; }
+.pg-kid h2 small { color: var(--muted); font-size: 1rem; }
+.pg-kid h3 { margin: 16px 0 6px; }
+.pg-note { color: var(--muted); font-weight: 700; line-height: 1.5; margin: 6px 0; }
+.pg-scroll { overflow-x: auto; }
+.pg-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.pg-table th, .pg-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--accent-soft); vertical-align: top; }
+.pg-table td small { display: block; color: var(--muted); }
+.pg-table tr.strong td:first-child { border-left: 6px solid var(--good); }
+.pg-table tr.growing td:first-child { border-left: 6px solid var(--star); }
+.pg-table tr.help td:first-child { border-left: 6px solid var(--bar1); }
+.pg-tips li { margin-bottom: 8px; line-height: 1.45; }
