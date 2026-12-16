@@ -159,3 +159,71 @@
 }
 .key:active { transform: translateY(3px); box-shadow: none; }
 .key.ed { background: var(--card); color: var(--accent); box-shadow: 0 4px 0 var(--accent-soft); font-family: inherit; }
+
+/* ----- Python lab (python.js) ----- */
+.tier-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.tier-jump button { background: var(--card); border-radius: 999px; padding: 8px 16px; font-weight: 800; box-shadow: 0 3px 0 var(--accent-soft); }
+.code-level .kind { font-size: .9rem; line-height: 1; }
+.pyl-loading { text-align: center; font-size: 1.3rem; font-weight: 800; padding: 40px 10px; }
+.pyl .goal { text-align: left; font-size: 1.15rem; }
+.kind-tag { display: inline-block; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 12px; font-size: .95rem; margin-right: 4px; }
+.pyl-note { margin: 0; text-align: center; color: var(--muted); font-weight: 700; }
+.pyl code, .feedback code { background: #ece9ff; border-radius: 6px; padding: 1px 6px; font: 700 .95em ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.real-err { margin-top: 6px; font: 600 .9rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; opacity: .8; }
+
+/* Code shown on screen, with Python colors */
+.pyl-code {
+  margin: 0; background: #1e1b3a; color: #e8e6ff; border-radius: 14px; padding: 10px 0; overflow-x: auto;
+  font: 600 1.1rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; text-align: left;
+}
+.pyl-code.big { font-size: 1.3rem; }
+.pyl-code.small { font-size: .95rem; margin-top: 8px; }
+.pyl-code .ln { padding: 0 14px; }
+.pyl-code .no { display: inline-block; width: 2em; color: #8e89c2; user-select: none; }
+.k { color: #ff8fd1; font-weight: 800; }
+.b { color: #7cc8ff; }
+.s { color: #9be89b; }
+.n { color: #ffc46b; }
+.c { color: #8e89c2; font-style: italic; }
+
+/* The editor: a see-through textarea over colored code */
+.pyl-editor .code-area .colors {
+  position: absolute; inset: 0; margin: 0; padding: 10px 12px; pointer-events: none;
+  font: inherit; line-height: var(--lh); white-space: pre; color: #e8e6ff; tab-size: 4;
+}
+.pyl-editor .code-area textarea { color: transparent; -webkit-text-fill-color: transparent; user-select: text; -webkit-user-select: text; }
+.pyl-editor .code-area textarea::selection { background: rgba(124, 200, 255, .35); }
+.keys.sym .key.small { min-width: 44px; padding: 10px 8px; font-size: 1.1rem; background: #3d3880; }
+.btn.check { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 1.3rem; padding: 14px 26px; }
+.btn.stop { background: var(--bad); border-color: var(--bad); color: #fff; font-size: 1.3rem; padding: 14px 30px; }
+
+/* Console: what the program prints, and where input() asks */
+.console {
+  margin: 0; min-height: 3.2em; max-height: 340px; overflow: auto; background: #111025; color: #e8e6ff; border-radius: 14px; padding: 10px 14px;
+  font: 600 1.05rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; text-align: left; user-select: text;
+}
+.console .typed, .example .typed { color: #ffd34d; }
+.console .err { color: #ff8a8a; display: block; }
+.console .ask { display: inline-flex; gap: 6px; align-items: center; }
+.ask-in { font: inherit; background: #2d2960; color: #ffd34d; border: 2px solid #ffd34d; border-radius: 8px; padding: 4px 8px; width: 12em; max-width: 60vw; }
+.ask-go { padding: 6px 12px; font-size: .95rem; }
+.example summary { font-weight: 800; }
+.example .console { margin-top: 8px; }
+.turtle-box { background: #fff; border-radius: 14px; box-shadow: 0 4px 0 var(--accent-soft); margin: 0 auto; width: min(400px, 100%); aspect-ratio: 1; overflow: hidden; }
+.turtle-box canvas { max-width: 100%; }
+
+/* Predict */
+.predict { background: var(--card); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.guess { font: 700 1.2rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; border: 3px solid var(--accent-soft); border-radius: 10px; padding: 8px 10px; user-select: text; }
+.guess.right { border-color: var(--good); background: var(--good-soft); }
+.guess.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+/* Arrange (Parsons) */
+.parsons { background: var(--card); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 64px; }
+.parsons.built { border: 3px dashed var(--accent-soft); }
+.parsons .empty { color: var(--muted); font-weight: 700; margin: auto; }
+.pline {
+  text-align: left; background: #1e1b3a; color: #e8e6ff; border-radius: 10px; padding: 10px 12px; box-shadow: 0 4px 0 #17143a;
+  font: 600 1.1rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre;
+}
+.pline:active { transform: translateY(3px); box-shadow: none; }

@@ -575,11 +575,18 @@
           <div class="code-levels">${tiles}</div>
         </section>`;
       }).join("");
-      return `<div class="code-tier"><h2 class="tier-title">${T.title}</h2><p class="tier-note">${T.note}</p></div>${body}`;
+      return `<div class="code-tier" id="tier-${T.tier || 0}"><h2 class="tier-title">${T.title}</h2><p class="tier-note">${T.note}</p></div>${body}`;
     }).join("");
-    el.innerHTML = `<div class="code-hub">${html}</div>`;
+    // 🐍 Python lab (python.js): opens for 3rd grade and up, or once every Real coder level has a star.
+    const PL = root.PyLab;
+    const realDone = levels.filter((l) => l.unit.tier === 2).every(solved);
+    const openPy = (ctx.grade || 0) >= 3 || realDone;
+    const jump = PL ? `<div class="tier-jump"><button data-jump="tier-0">🤖 Beginner</button><button data-jump="tier-2">🚀 Real coder</button><button data-jump="tier-py">🐍 Python lab</button></div>` : "";
+    el.innerHTML = `<div class="code-hub">${jump}${html}${PL ? PL.tierHtml(ctx, openPy) : ""}</div>`;
+    el.querySelectorAll("[data-jump]").forEach((b) => (b.onclick = () => { const t = el.querySelector(`#${b.dataset.jump}`); if (t) t.scrollIntoView({ behavior: "smooth" }); }));
+    if (PL) PL.bindTier(el, ctx);
     el.querySelectorAll(".speak").forEach((b) => (b.onclick = () => say(b.dataset.say)));
-    el.querySelectorAll(".code-level:not([disabled])").forEach((b) => (b.onclick = () => play(levels.find((l) => l.id === b.dataset.lid), ctx)));
+    el.querySelectorAll(".code-level[data-lid]:not([disabled])").forEach((b) => (b.onclick = () => play(levels.find((l) => l.id === b.dataset.lid), ctx)));
   }
 
   // ----- Shared pieces for the play screens -----

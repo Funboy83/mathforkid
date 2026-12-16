@@ -251,6 +251,7 @@
     return {
       app,
       topbar,
+      pid, // Python lab keeps each kid's typed code on this device
       grade: state.profile.grade, // 3rd grade and up opens the "Real coder" units right away
       peek: (id) => (data.progress[pid] || {})[id],
       record: (id) => skillStats(pid, id),
