@@ -153,12 +153,12 @@
   font: inherit; line-height: var(--lh); padding: 10px 12px; overflow: hidden; tab-size: 4; caret-color: #f5b400;
 }
 .keys { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.key {
+.keys .key {
   background: #2d2960; color: #fff; border-radius: 12px; padding: 10px 14px; box-shadow: 0 4px 0 #17143a;
   font: 700 1rem ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
-.key:active { transform: translateY(3px); box-shadow: none; }
-.key.ed { background: var(--card); color: var(--accent); box-shadow: 0 4px 0 var(--accent-soft); font-family: inherit; }
+.keys .key:active { transform: translateY(3px); box-shadow: none; }
+.keys .key.ed { background: var(--card); color: var(--accent); box-shadow: 0 4px 0 var(--accent-soft); font-family: inherit; }
 
 /* ----- Python lab (python.js) ----- */
 .tier-jump { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }

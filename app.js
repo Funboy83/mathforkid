@@ -147,6 +147,8 @@
     if (state.screen === "result") return renderResult();
     if (state.screen === "sprint") return renderSprint();
     if (state.screen === "stickers") return renderStickers();
+    if (state.screen === "boost") return window.PowerUp.open(app, boostCtx());
+    if (state.screen === "parent") return renderParent();
     if (state.screen === "draw") return window.DrawPad.open(app, state.profile, () => { state.screen = "skills"; render(); });
   }
 
@@ -159,7 +161,9 @@
         <span class="meta">Grade ${p.grade} · ${stars} ★</span>
       </button>`;
     }).join("");
-    app.innerHTML = `<h1>Math Quest</h1><p class="sub">Who's playing?</p><div class="profiles">${cards}</div>${cloudBar()}`;
+    app.innerHTML = `<h1>Math Quest</h1><p class="sub">Who's playing?</p><div class="profiles">${cards}</div>
+      <div class="row" style="margin-top:22px"><button class="btn" data-act="parent">👪 Grown-ups page</button></div>${cloudBar()}`;
+    app.querySelector('[data-act="parent"]').onclick = () => { state.screen = "parent"; render(); };
     app.querySelectorAll(".profile").forEach((b) =>
       b.addEventListener("click", () => {
         state.profile = data.profiles.find((p) => p.id === b.dataset.pid);
@@ -226,12 +230,63 @@
       <button class="pill draw-pill" data-act="stickers">🌟 Stickers ${stickerCount(p.id)}</button>
       <button class="pill draw-pill" data-act="draw">🎨 Draw</button>
     </div>`;
-    app.innerHTML = `${topbar(actions)}<div class="tabs">${tabs}</div><div class="skills">${tiles}</div>`;
+    const boost = window.PowerUp && state.grade === 2 ? boostBanner(p.id) : "";
+    app.innerHTML = `${topbar(actions)}<div class="tabs">${tabs}</div>${boost}<div class="skills">${tiles}</div>`;
+    const bb = app.querySelector('[data-act="boost"]');
+    if (bb) bb.onclick = () => { state.screen = "boost"; render(); };
     app.querySelector('[data-act="back"]').onclick = () => { state.screen = "profiles"; render(); };
     app.querySelector('[data-act="stickers"]').onclick = () => { state.screen = "stickers"; render(); };
     app.querySelector('[data-act="draw"]').onclick = () => { state.screen = "draw"; render(); };
     bindTabs();
     app.querySelectorAll(".skill").forEach((t) => (t.onclick = () => startRound(special.find((s) => s.id === t.dataset.sid) || skills.find((s) => s.id === t.dataset.sid))));
+  }
+
+  // 🎯 Power-up path (boost.js): a check-up plus catch-up missions on the 1st and 2nd grade foundations.
+  function boostBanner(pid) {
+    const pu = (data.progress[pid] || {}).pu || {};
+    const done = window.PowerUp.strands.filter((s) => ((data.progress[pid] || {})[`pu-${s.id}`] || {}).done).length;
+    const sub = pu.checkAt ? `${done} of ${window.PowerUp.strands.length} powered up ⚡ · tap for today's mission` : "Start with a quick check-up";
+    return `<button class="pu-banner" data-act="boost"><span class="pu-big">🎯</span><span><b>Power-up path</b><small>${sub}</small></span><span class="pu-go">▶</span></button>`;
+  }
+  function boostCtx() {
+    const pid = state.profile.id;
+    return {
+      topbar,
+      peek: (id) => (data.progress[pid] || {})[id],
+      record: (id) => skillStats(pid, id),
+      save,
+      enter: () => { state.screen = "boost"; },
+      leave: () => { state.screen = "skills"; state.grade = 2; render(); },
+    };
+  }
+
+  // 👪 Grown-ups page: each kid's Power-up check-up and progress, and the facts they miss most.
+  function renderParent() {
+    const nameOf = (sid) => { const s = skills.find((x) => x.id === sid); return s ? `${s.icon} ${s.name}` : null; };
+    const sections = data.profiles.map((p) => {
+      const prog = data.progress[p.id] || {};
+      const peek = (id) => prog[id];
+      const missed = [];
+      for (const [sid, st] of Object.entries(prog)) {
+        const nm = nameOf(sid);
+        if (!nm) continue;
+        for (const [k, n] of Object.entries(st.missed || {})) missed.push([nm, k, n]);
+      }
+      missed.sort((a, b) => b[2] - a[2]);
+      const practiced = Object.entries(prog).filter(([sid, st]) => nameOf(sid) && st.asked >= 5)
+        .map(([sid, st]) => [nameOf(sid), Math.round((100 * st.firstTry) / st.asked), st.asked]).sort((a, b) => a[1] - b[1]).slice(0, 5);
+      return `<section class="pg-kid"><h2>${p.avatar} ${escapeHtml(p.name)} <small>Grade ${p.grade} · ${totalStars(p.id)} ★</small></h2>
+        <h3>🎯 Power-up path</h3>
+        ${window.PowerUp ? window.PowerUp.parentHtml(peek) : ""}
+        <h3>Other practice</h3>
+        ${practiced.length ? `<p class="pg-note">Lowest scores (right on the first try): ${practiced.map(([n, pct, a]) => `${n} ${pct}% of ${a}`).join(" · ")}</p>` : '<p class="pg-note">Not enough practice yet.</p>'}
+        ${missed.length ? `<p class="pg-note">Most missed: ${missed.slice(0, 8).map(([n, k, c]) => `${escapeHtml(k)} <small>(${n}, ${c}×)</small>`).join(" · ")}</p>` : ""}
+      </section>`;
+    }).join("");
+    app.innerHTML = `<div class="topbar"><button class="back" data-act="back">← Back</button><div class="who">👪 Grown-ups</div><span style="width:90px"></span></div>
+      <p class="pg-note">⚡ Powered up = solid · 🌱 Growing = getting there · 💪 Let's practice = needs work. Short daily practice (10 to 15 minutes) works better than long sessions.</p>
+      ${sections}`;
+    app.querySelector('[data-act="back"]').onclick = () => { state.screen = "profiles"; render(); };
   }
 
   function bindTabs() {

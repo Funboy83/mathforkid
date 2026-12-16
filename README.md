@@ -9,6 +9,21 @@ A math practice app for Nathan (3rd grade) and Ethan (2nd grade), made for a tab
 - **Sticker book**: every 3 stars opens a new sticker (45 to collect), with confetti for 3-star rounds.
 - Progress (stars, scores, missed facts) is saved in the tablet's browser, and with cloud save turned on also in Firestore, so it follows the kids between the tablet and the computer.
 
+## 🎯 Power-up path (catch-up)
+
+A catch-up plan for a kid who is behind (`boost.js`), opened from the banner at the top of the Grade 2 tab. It covers 10 foundations in teaching order: four from 1st grade (counting to 120, facts to 10, facts to 20, tens and ones) and six from 2nd grade (hundreds/tens/ones, adding and subtracting 2-digit numbers, word problems, time, money).
+
+- **Check-up**: an easy and a hard question for each foundation, skipping the hard one when the easy one is missed (11 to 20 questions, with a stretch break halfway). No hints. Both right = ⚡ powered up, one right = 🌱 growing (level 2), none = 💪 let's practice (level 1). A fact that's right but took more than 6 seconds counts as not fluent yet.
+- **Missions**: 8 typed questions on the first foundation that isn't powered up. A "Watch me" worked example comes first for each new level. 3 right in a row moves up a level (after level 3 the foundation is powered up); 2 misses in a row moves down and shows the example again. Questions 3 and 6 are spaced review of powered-up foundations, coming back after 1, 2, 4, 8 and 16 missions; two missed reviews in a row reopen that foundation.
+- **Pictures**: ten-frames, base-ten blocks, number lines with jumps, bar models for word problems, clocks and coins, in questions, hints and examples. Every question and example step has a 🔊 read-aloud button.
+- **Word problems** are taught by type: TOTAL (put together), CHANGE (gets more / gives away / missing start) and COMPARE.
+
+This follows the What Works Clearinghouse practice guide *Assisting Students Struggling with Mathematics: Intervention in the Elementary Grades* (Fuchs et al., 2021): systematic instruction with worked examples, precise math language, visual representations, number lines, word problems by schema, and short timed fact practice (the ⚡ Speed sprint).
+
+## 👪 Grown-ups page
+
+The button under the profiles shows, for each kid, the Power-up check-up result and current level for every foundation, how often they're right on the first try, the question types they miss most, "try at home" ideas for the next foundations, and their lowest-scoring regular skills.
+
 ## Drawing studio
 
 Each kid has a 🎨 Draw button on their skills screen (`draw.js`). It's a finger-drawing pad with a pen, rainbow brush, paint bucket, eraser, shape stamps (each shape says how many sides and corners it has), emoji stickers, and symmetry modes (mirror, 4 ways, snowflake) that show the lines of symmetry. Drawings save to "My drawings" on the tablet (up to 30 per kid, kept automatically when the kid leaves the page), where they can be reopened, downloaded or deleted. Drawings are not in cloud save.

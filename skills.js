@@ -783,7 +783,7 @@
     },
   ];
 
-  const api = { skills, R, pick, shuffle };
+  const api = { skills, R, pick, shuffle, clockSvg };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.MathSkills = api;
 })(typeof window !== "undefined" ? window : globalThis);
