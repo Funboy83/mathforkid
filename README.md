@@ -15,7 +15,7 @@ Each kid has a 🎨 Draw button on their skills screen (`draw.js`). It's a finge
 
 ## Coding
 
-The **💻 Coding** tab (next to the grade tabs) has 75 coding puzzles in `coding.js`, in two parts. A kid builds a program and presses Run to move a robot to the star, picking up gems on the way. Every open level stays open; the first unsolved one in each part is marked "Next".
+The **💻 Coding** tab (next to the grade tabs) has 75 robot coding puzzles in `coding.js`, in two parts, plus the 🐍 Python lab. A kid builds a program and presses Run to move a robot to the star, picking up gems on the way. Every open level stays open; the first unsolved one in each part is marked "Next".
 
 ### 🤖 Beginner coder (30 levels, for both kids)
 
@@ -41,6 +41,29 @@ Open right away for 3rd grade and up (Nathan), and for a younger kid once every 
 Every block program in units 6 to 10 is shown live as Python next to the blocks, and the line that is running lights up. The order of units 6 to 10 follows Code.org's CS Fundamentals Courses C to E (2nd to 4th grade). The move from blocks to text uses the dual view (blocks and text side by side, which research on block-to-text transition finds helps) and then the PRIMM steps for teaching programming: Predict, Run, Investigate, Modify, Make.
 
 The Python is a small, real subset: `forward()`, `forward(i)`, `turn_left()`, `turn_right()`, `pick_up()`, `for step in range(3):`, `for i in range(1, 5):`, `while not at_star():`, `if gem_here():` / `path_ahead()` / `path_left()` / `path_right()`, `else:`, and `def my_move():`. Stars reward a short program: 3 stars for the fewest blocks or lines.
+
+### 🐍 Python lab (59 levels)
+
+Real, typed Python for after the robot puzzles (`python.js`). Open right away for 3rd grade and up, and for a younger kid once every Real coder level has a star. Programs run in the browser with [Skulpt](https://skulpt.org) (`vendor/`, MIT license), which loads the first time a Python level opens.
+
+14. **Print and text**: `print`, quotes, `+` and `*` on text.
+15. **Variables and math**: variables that change, order of operations, `//` and `%` (sharing cookies), area and perimeter.
+16. **Input**: `input()`, `int()`, f-strings: a doubling machine, a times machine, a silly story.
+17. **If, elif, else**: `==` vs `=`, even or odd, grades, the bigger number.
+18. **For loops**: `range`, a times-table printer, sums, countdowns, star triangles.
+19. **While loops**: a loop that never ends (fix it), "are we there yet?", doubling pennies, counting guesses.
+20. **Lists**: indexes from 0, `append`, `len`, `sum`, `max`, `join`, a shopping list.
+21. **Functions**: parameters and `return`: `square(n)`, `is_even(n)`, `times_table(n)`.
+22. **Turtle art**: shapes where the turns add up to 360°, `polygon(sides, size)`, spirals, free drawing.
+23. **Projects**: a number guessing game, a times-table quiz, rock paper scissors, a calculator, and "make your own program".
+
+Each unit follows **PRIMM** (Predict, Run, Investigate, Modify, Make; Sentance, Waite & Kallia 2019): 🔮 **Predict** what code prints before running it, 🧩 **Arrange** mixed-up lines (Parsons problems, shown by Ericson et al. 2017 to teach as well as writing code in less time; some have an extra line that doesn't belong), 🐞 **Fix** a bug, ✏️ **Change** working code, 🛠️ **Make** a program from scratch.
+
+- **Checked by running.** Make, Fix and Change levels run the kid's program with hidden test answers (and fixed random seeds for games) and compare what it prints with the model answer, so any correct program wins. If it's wrong, the kid sees which test, which output line, and what was expected. Some levels also need a loop or a function (`must` rules), or ban typing the answer (`mustNot`).
+- **Friendly errors.** Python errors are explained in kid words with the line marked ("To ask *is it equal?* use =="; "Did you mean print? Capitals matter"), with the real Python error under it.
+- **Tablet-friendly editor.** Colored code, line numbers, auto-indent after `:`, buttons for the unit's commands and for symbols that are hard to find on a tablet keyboard, ⇥/⇤ indent, undo, and a console where `input()` asks right in the output. ▶ Run is interactive; ✅ Check runs the tests. A ■ Stop button ends loops that never stop.
+- **Help that fades.** A 💡 hint after 2 misses and an answer after 4. Stars: 3 for at most one miss with no help, 2 for a few misses or the hint, 1 after seeing the answer.
+- What the kid typed is kept on the tablet per level (`localStorage`, `mq-py-<kid>-<level>`).
 
 Each level's progress is saved with the math skills under the id `code-<level>` (for example `code-loops-3` or `code-ifelse-2`), so it goes to the cloud the same way.
 
@@ -73,6 +96,7 @@ Setup steps for the Firebase console: [docs/firebase-setup.md](docs/firebase-set
 node test/skills.test.js
 node test/sync.test.js
 node test/coding.test.js
+node test/python.test.js
 ```
 
 Generates 2,000 questions per skill and checks every answer is valid, then checks how progress from two devices is merged, then checks every coding level can be solved within its block limit.
