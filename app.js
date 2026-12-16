@@ -251,6 +251,7 @@
     return {
       app,
       topbar,
+      grade: state.profile.grade, // 3rd grade and up opens the "Real coder" units right away
       peek: (id) => (data.progress[pid] || {})[id],
       record: (id) => skillStats(pid, id),
       save,

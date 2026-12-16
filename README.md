@@ -15,7 +15,9 @@ Each kid has a 🎨 Draw button on their skills screen (`draw.js`). It's a finge
 
 ## Coding
 
-The **💻 Coding** tab (next to the grade tabs) has 30 beginner coding puzzles in `coding.js`. A kid builds a program from blocks and presses Run to move a robot to the star, picking up gems on the way. Every level stays open; the first unsolved one is marked "Next".
+The **💻 Coding** tab (next to the grade tabs) has 75 coding puzzles in `coding.js`, in two parts. A kid builds a program and presses Run to move a robot to the star, picking up gems on the way. Every open level stays open; the first unsolved one in each part is marked "Next".
+
+### 🤖 Beginner coder (30 levels, for both kids)
 
 1. **Arrow steps**: a program is a list of steps done in order (sequencing).
 2. **Bug hunt**: a program with a mistake. Run it, see the red block where the robot bumped, fix it (debugging).
@@ -23,9 +25,24 @@ The **💻 Coding** tab (next to the grade tabs) has 30 beginner coding puzzles 
 4. **Turn and go**: the robot faces a way; Go moves forward and turns spin it in place (relative directions).
 5. **Loop master**: loops with turns, ending with a loop inside a loop.
 
-The order follows Code.org's CS Fundamentals courses for 1st to 3rd grade, which teach sequencing and loops first, then debugging, then nested loops. Ages 7 and 8 do best with short, visual, trial-and-error puzzles and immediate feedback, so: arrow blocks with pictures, a 🔊 button that reads the goal aloud for a kid who is still learning to read, the robot showing exactly where it went wrong, and after two failed runs a hint that shows the start of an answer. Stars reward a short program: 3 stars for the fewest blocks.
+### 🚀 Real coder (45 levels)
 
-Each level's progress is saved with the math skills under the id `code-<level>` (for example `code-loops-3`), so it goes to the cloud the same way.
+Open right away for 3rd grade and up (Nathan), and for a younger kid once every beginner level has a star.
+
+6. **If**: the robot only picks up a gem when told to (✋ Pick up), and one program has to work on 2 or 3 boards with gems in different places, so it must ask "If gem here" (conditionals).
+7. **Repeat until ⭐**: a loop that runs until the robot reaches the star, on boards of different lengths (while loops), plus a bug level with a loop that never ends.
+8. **If / else mazes**: the robot can check for a path ahead, left or right. Ends with a real maze solved by the "right hand on the wall" rule.
+9. **Functions**: teach ✨ My move once, then use it many times (procedures, `def`).
+10. **Counting loops**: `for i in range(1, n)` with a "Go i steps" block, so the robot walks further each time (variables), making stairs and spirals.
+11. **Read the code**: read a short Python program and tap where the robot will stop, then run it to check.
+12. **Change the code**: fix or change real Python code (a number, a turn, an indent, an infinite loop).
+13. **Write the code**: write Python from scratch, by typing or with command buttons, ⇥ push in / ⇤ pull out for indents, and friendly error messages with line numbers ("Did you mean forward()?").
+
+Every block program in units 6 to 10 is shown live as Python next to the blocks, and the line that is running lights up. The order of units 6 to 10 follows Code.org's CS Fundamentals Courses C to E (2nd to 4th grade). The move from blocks to text uses the dual view (blocks and text side by side, which research on block-to-text transition finds helps) and then the PRIMM steps for teaching programming: Predict, Run, Investigate, Modify, Make.
+
+The Python is a small, real subset: `forward()`, `forward(i)`, `turn_left()`, `turn_right()`, `pick_up()`, `for step in range(3):`, `for i in range(1, 5):`, `while not at_star():`, `if gem_here():` / `path_ahead()` / `path_left()` / `path_right()`, `else:`, and `def my_move():`. Stars reward a short program: 3 stars for the fewest blocks or lines.
+
+Each level's progress is saved with the math skills under the id `code-<level>` (for example `code-loops-3` or `code-ifelse-2`), so it goes to the cloud the same way.
 
 ## Teaching approach
 
